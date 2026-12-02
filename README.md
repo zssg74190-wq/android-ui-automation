@@ -73,124 +73,139 @@ flowchart TD
     O --> P[Handle verify info]
     P --> Q[Phone verification via SMS API]
     Q --> R[Save account to JSON]
-```
+Module Map
+File
+	
+Responsibility
+register_only.py
+	
+Main automation scenario: ADB client, UI engine, proxy, SMS, storage, signup flow
+device_mask.py
+	
+Standalone device fingerprint rotation and automation trace cleanup
+Key Classes
+Class
+	
+Role
+ADB
+	
+ADB command wrapper, device discovery, IME switching, screenshot, scrcpy launch
+UI
+	
+XML dump parsing, element search with partial/exact match, tap/type/select helpers
+DeviceMasker
+	
+Rotates android_id, advertising_id, device_name, Wi-Fi MAC, Chrome UA; hides automation traces
+Isolation
+	
+Lightweight session reset (Chrome clear + advertising ID rotation)
+Proxy
+	
+Wi-Fi proxy configuration with authentication support
+SMS
+	
+SMS provider client (get number, poll code, set status)
+Store
+	
+JSON-based persistence for accounts and SIM records
+GmailScenario
+	
+Orchestrates the full signup flow with device check and verification handling
+Prerequisites
 
-## Module Map
-
-| File | Responsibility |
-|------|----------------|
-| `register_only.py` | Main automation scenario: ADB client, UI engine, proxy, SMS, storage, signup flow |
-| `device_mask.py` | Standalone device fingerprint rotation and automation trace cleanup |
-
-## Key Classes
-
-| Class | Role |
-|-------|------|
-| `ADB` | ADB command wrapper, device discovery, IME switching, screenshot, scrcpy launch |
-| `UI` | XML dump parsing, element search with partial/exact match, tap/type/select helpers |
-| `DeviceMasker` | Rotates android_id, advertising_id, device_name, Wi-Fi MAC, Chrome UA; hides automation traces |
-| `Isolation` | Lightweight session reset (Chrome clear + advertising ID rotation) |
-| `Proxy` | Wi-Fi proxy configuration with authentication support |
-| `SMS` | SMS provider client (get number, poll code, set status) |
-| `Store` | JSON-based persistence for accounts and SIM records |
-| `GmailScenario` | Orchestrates the full signup flow with device check and verification handling |
-
-## Prerequisites
-
-- **Python 3.8+**
-- **ADB (Android Debug Bridge)** in system PATH or configured via `ADB_PATH`
-- **Android device** connected via USB or TCP/IP (Android 9+ recommended)
-- **scrcpy** (optional, for visual monitoring)
-- **httpx** library: `pip install httpx`
-
-## Installation
-
-```bash
+    Python 3.8+
+    ADB (Android Debug Bridge) in system PATH or configured via ADB_PATH
+    Android device connected via USB or TCP/IP (Android 9+ recommended)
+    scrcpy (optional, for visual monitoring)
+    httpx library: pip install httpx
 git clone https://github.com/zssg74190-wq/android-ui-automation.git
 cd android-ui-automation
 pip install httpx
 adb devices
-```
+Configuration
+Edit the configuration block at the top of register_only.py:
+Variable
+	
+Description
+	
+Example
+ADB_PATH
+	
+Path to adb executable
+	
+r"C:\platform-tools\adb.exe"
+SCRCPY_PATH
+	
+Path to scrcpy executable
+	
+r"C:\scrcpy\scrcpy.exe"
+SMS_API_KEY
+	
+API key for SMS verification provider
+	
+"your_key_here"
+SMS_API_URL
+	
+SMS provider API endpoint
+	
+"https://api.sms-activate.org/stubs/handler_api.php"
+PROXY_HOST
+	
+Proxy server IP
+	
+"192.0.2.1"
+PROXY_PORT
+	
+Proxy server port
+	
+"8080"
+PROXY_USER
+	
+Proxy username (optional)
+	
+"user"
+PROXY_PASS
+	
+Proxy password (optional)
+	
+"pass"
 
-## Configuration
-
-Edit the configuration block at the top of `register_only.py`:
-
-| Variable | Description | Example |
-|----------|-------------|---------|
-| `ADB_PATH` | Path to adb executable | `r"C:\platform-tools\adb.exe"` |
-| `SCRCPY_PATH` | Path to scrcpy executable | `r"C:\scrcpy\scrcpy.exe"` |
-| `SMS_API_KEY` | API key for SMS verification provider | `"your_key_here"` |
-| `SMS_API_URL` | SMS provider API endpoint | `"https://api.sms-activate.org/stubs/handler_api.php"` |
-| `PROXY_HOST` | Proxy server IP | `"192.0.2.1"` |
-| `PROXY_PORT` | Proxy server port | `"8080"` |
-| `PROXY_USER` | Proxy username (optional) | `"user"` |
-| `PROXY_PASS` | Proxy password (optional) | `"pass"` |
-
-> **Security note:** Never commit real credentials. Use environment variables or a `.env` file in production.
-
-## Usage
-
-### Run the full scenario
-
-```bash
+    Security note: Never commit real credentials. Use environment variables or a .env file in production.
+Usage
+Run the full scenario
 python register_only.py
-```
-
 This executes 3 account creation attempts with random delays (60-120s) between runs.
-
-### Run device masking only
-
-```bash
+Run device masking only
 python device_mask.py
-```
-
 Applies fingerprint rotation and trace cleanup without running the signup flow. Useful for testing masking independently.
-
-### Integration as a library
-
-```python
+Integration as a library
 from device_mask import DeviceMasker
 
 masker = DeviceMasker(adb_path="adb")
 masker.apply_all()
-```
-
-## Troubleshooting
-
-### IME not switching
+Troubleshooting
+IME not switching
 Some custom ROMs restrict IME changes. Try:
-```bash
 adb shell ime list -s
 adb shell ime set com.android.inputmethod.latin/.LatinIME
-```
-
-### Chrome onboarding loop
+Chrome onboarding loop
 Clear Chrome data manually:
-```bash
 adb shell pm clear com.android.chrome
-```
-
-### Device not found
-```bash
+Device not found
 adb kill-server
 adb start-server
 adb devices
-```
 Ensure USB debugging is enabled and the device authorizes the host PC.
-
-### SMS API DNS errors
-If `getaddrinfo failed` occurs, use the provider IP address instead of the domain in `SMS_API_URL`.
-
-### Device check fails repeatedly
+SMS API DNS errors
+If getaddrinfo failed occurs, use the provider IP address instead of the domain in SMS_API_URL.
+Device check fails repeatedly
 Hardware attestation is tied to the physical device. After multiple sessions, consider:
-- Factory reset (generates new android_id)
-- Using a different device
-- Emulator with fresh instance
 
-## Project Layout
+    Factory reset (generates new android_id)
+    Using a different device
+    Emulator with fresh instance
 
-```text
+Project Layout
 android-ui-automation/
 ├── register_only.py      # Main automation scenario
 ├── device_mask.py        # Device fingerprint rotation module
@@ -201,12 +216,8 @@ android-ui-automation/
     ├── accounts.json     # Created accounts
     ├── sims.json         # SIM records
     └── *.png             # Screenshots
-```
-
-## Disclaimer
-
+Disclaimer
 This software is provided for educational and testing purposes only. The author is not responsible for any misuse or violation of third-party Terms of Service. Always comply with applicable laws and platform policies. Use only on infrastructure you own or have explicit authorization to test.
-
-## License
-
-MIT License - see [LICENSE](LICENSE) for details.
+License
+MIT License - see LICENSE
+ for details.
