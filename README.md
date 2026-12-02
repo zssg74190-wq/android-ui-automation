@@ -6,6 +6,7 @@
 [![ADB](https://img.shields.io/badge/Interface-ADB%20%26%20uiautomator-orange)](https://developer.android.com/tools/adb)
 
 Python framework for automated Android UI testing via ADB and uiautomator. Provides device fingerprint rotation, human-like input simulation, and Chrome automation for session isolation in testing environments.
+
 ## Table of Contents
 
 - [About](#about)
@@ -37,7 +38,8 @@ Key capabilities:
 - SMS verification integration via pluggable provider API
 - Screenshot capture on success/failure for debugging
 - JSON-based persistence for created accounts and SIM records
-- ## Features
+
+## Features
 
 - **XML-based element detection** with coordinate fallback for resilient UI interaction
 - **Human-like input simulation** via keycode injection with variable timing
@@ -71,15 +73,8 @@ flowchart TD
     O --> P[Handle verify info]
     P --> Q[Phone verification via SMS API]
     Q --> R[Save account to JSON]
-Коммит: `README part 3: Features and Mermaid flowchart`.
+```
 
----
-
-## Часть 4/12: Module Map + Key Classes + Architecture
-
-Замени текущую Часть 4 на эту:
-
-```markdown
 ## Module Map
 
 | File | Responsibility |
@@ -100,38 +95,6 @@ flowchart TD
 | `Store` | JSON-based persistence for accounts and SIM records |
 | `GmailScenario` | Orchestrates the full signup flow with device check and verification handling |
 
-## Architecture
-
-```mermaid
-flowchart TB
-    subgraph Host["Host Machine"]
-        PY[Python 3.8+]
-        ADB_M[ADB class]
-        UI_M[UI class]
-        MASK[DeviceMasker]
-        PROXY_M[Proxy class]
-        SMS_M[SMS class]
-        STORE_M[Store class]
-        SC[scrcpy]
-    end
-
-    subgraph Device["Android Device"]
-        CH[Chrome]
-        OS[Android OS]
-        SET[Settings provider]
-    end
-
-    PY --> ADB_M
-    PY --> UI_M
-    PY --> MASK
-    PY --> PROXY_M
-    PY --> SMS_M
-    PY --> STORE_M
-    ADB_M --> OS
-    ADB_M --> CH
-    MASK --> SET
-    PROXY_M --> SET
-    SC --> CH
 ## Prerequisites
 
 - **Python 3.8+**
@@ -147,6 +110,8 @@ git clone https://github.com/zssg74190-wq/android-ui-automation.git
 cd android-ui-automation
 pip install httpx
 adb devices
+```
+
 ## Configuration
 
 Edit the configuration block at the top of `register_only.py`:
@@ -163,13 +128,34 @@ Edit the configuration block at the top of `register_only.py`:
 | `PROXY_PASS` | Proxy password (optional) | `"pass"` |
 
 > **Security note:** Never commit real credentials. Use environment variables or a `.env` file in production.
+
 ## Usage
 
 ### Run the full scenario
 
 ```bash
 python register_only.py
+```
+
 This executes 3 account creation attempts with random delays (60-120s) between runs.
+
+### Run device masking only
+
+```bash
+python device_mask.py
+```
+
+Applies fingerprint rotation and trace cleanup without running the signup flow. Useful for testing masking independently.
+
+### Integration as a library
+
+```python
+from device_mask import DeviceMasker
+
+masker = DeviceMasker(adb_path="adb")
+masker.apply_all()
+```
+
 ## Troubleshooting
 
 ### IME not switching
@@ -201,7 +187,8 @@ Hardware attestation is tied to the physical device. After multiple sessions, co
 - Factory reset (generates new android_id)
 - Using a different device
 - Emulator with fresh instance
-- ## Project Layout
+
+## Project Layout
 
 ```text
 android-ui-automation/
@@ -215,6 +202,7 @@ android-ui-automation/
     ├── sims.json         # SIM records
     └── *.png             # Screenshots
 ```
+
 ## Disclaimer
 
 This software is provided for educational and testing purposes only. The author is not responsible for any misuse or violation of third-party Terms of Service. Always comply with applicable laws and platform policies. Use only on infrastructure you own or have explicit authorization to test.
